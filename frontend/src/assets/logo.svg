@@ -1,0 +1,14 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 130">
+  <circle cx="65" cy="65" r="52" fill="#87CEEB"/>
+  <circle cx="65" cy="65" r="43" fill="#FFFFFF"/>
+  <g fill="#A66B43" transform="translate(65 65) rotate(-25)">
+    <path d="M0 30 V-34" stroke="#A66B43" stroke-width="5"/>
+    <path d="M0 -20 Q-30 -35 -23 -42 Q-5 -40 0 -20"/>
+    <path d="M0 -5 Q28 -23 24 -31 Q5 -27 0 -5"/>
+    <path d="M0 10 Q-27 -5 -22 -13 Q-5 -10 0 10"/>
+    <path d="M0 22 Q25 8 22 0 Q5 5 0 22"/>
+  </g>
+  <path d="M27 27 L103 103" stroke="#A66B43" stroke-width="7" stroke-linecap="round"/>
+  <text x="135" y="83" font-family="Arial" font-size="66" font-weight="bold" fill="#A66B43">Gluto</text>
+</svg>
