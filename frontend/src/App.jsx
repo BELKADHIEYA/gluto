@@ -3,6 +3,9 @@ import { useState } from 'react'
 import './App.css'
 import logo from './assets/logo.svg'
 
+// Adresse du backend GLUTO sur Render
+const API_URL = 'https://gluto-backend.onrender.com'
+
 const traductions = {
   fr: {
     accueil: 'Accueil',
@@ -17,14 +20,16 @@ const traductions = {
     attente: 'Recherche en cours...',
     resultats: 'Résultats de recherche :',
     aucun: 'Aucun produit trouvé.',
-    erreur: 'Erreur : vérifie que le Backend fonctionne.',
+    erreur: 'Erreur : vérifie la connexion au serveur.',
     marque: 'Marque',
     statut: 'Statut gluten',
     verification: 'Vérification',
     titreApropos: 'À propos de Gluto',
     texteApropos: 'Gluto est une plateforme qui aide les consommateurs à rechercher des produits alimentaires et à consulter les informations disponibles sur leur composition.',
-    footer: '© 2026 Gluto - Votre guide alimentaire'
+    footer: '© 2026 Gluto - Votre guide alimentaire',
+    tous: 'Voir les 267 produits'
   },
+
   ar: {
     accueil: 'الرئيسية',
     produits: 'المنتجات',
@@ -38,14 +43,16 @@ const traductions = {
     attente: 'جاري البحث...',
     resultats: 'نتائج البحث:',
     aucun: 'لم يتم العثور على أي منتج.',
-    erreur: 'خطأ: تأكد من تشغيل الخادم.',
+    erreur: 'خطأ: تأكد من الاتصال بالخادم.',
     marque: 'العلامة التجارية',
     statut: 'حالة الغلوتين',
     verification: 'حالة التحقق',
     titreApropos: 'حول Gluto',
     texteApropos: 'Gluto منصة تساعد المستهلكين على البحث عن المنتجات الغذائية والاطلاع على المعلومات المتوفرة حول مكوناتها.',
-    footer: '© 2026 Gluto - دليلك الغذائي'
+    footer: '© 2026 Gluto - دليلك الغذائي',
+    tous: 'عرض 267 منتجاً'
   },
+
   en: {
     accueil: 'Home',
     produits: 'Products',
@@ -59,13 +66,14 @@ const traductions = {
     attente: 'Searching...',
     resultats: 'Search results:',
     aucun: 'No product found.',
-    erreur: 'Error: check that the Backend is running.',
+    erreur: 'Error: check the server connection.',
     marque: 'Brand',
     statut: 'Gluten status',
     verification: 'Verification',
     titreApropos: 'About Gluto',
     texteApropos: 'Gluto is a platform that helps consumers search for food products and consult available information about their composition.',
-    footer: '© 2026 Gluto - Your food guide'
+    footer: '© 2026 Gluto - Your food guide',
+    tous: 'View all 267 products'
   }
 }
 
@@ -77,68 +85,30 @@ function App() {
 
   const t = traductions[langue]
 
-async function chargerTousLesProduits() {
-  setMessage(t.attente)
-  setProduits([])
+  // Charger tous les produits
+  async function chargerTousLesProduits() {
+    setMessage(t.attente)
+    setProduits([])
 
-  try {
-    const reponse = await fetch('http://127.0.0.1:8000/produits')
-    const donnees = await reponse.json()
+    try {
+      const reponse = await fetch(`${API_URL}/produits`)
+      const donnees = await reponse.json()
 
-    if (!reponse.ok || donnees.erreur) {
-      throw new Error(donnees.erreur || 'Erreur du serveur')
+      if (!reponse.ok || donnees.erreur) {
+        throw new Error(donnees.erreur || 'Erreur du serveur')
+      }
+
+      setProduits(donnees.produits || [])
+      setMessage(
+        `${donnees.nombre_produits ?? donnees.produits?.length ?? 0} produits disponibles`
+      )
+    } catch (erreur) {
+      setMessage(t.erreur)
+      console.error(erreur)
     }
-
-    setProduits(donnees.produits || [])
-    setMessage(`${donnees.nombre_produits} produits disponibles`)
-  } catch (erreur) {
-    setMessage(t.erreur)
-    console.error(erreur)
   }
-}
 
-
-async function chargerTousLesProduits() {
-  setMessage(t.attente)
-  setProduits([])
-
-  try {
-    const reponse = await fetch('http://127.0.0.1:8000/produits')
-    const donnees = await reponse.json()
-
-    if (!reponse.ok || donnees.erreur) {
-      throw new Error(donnees.erreur || 'Erreur du serveur')
-    }
-
-    setProduits(donnees.produits || [])
-    setMessage(`${donnees.nombre_produits} produits disponibles`)
-  } catch (erreur) {
-    setMessage(t.erreur)
-    console.error(erreur)
-  }
-}
-
-
-async function chargerTousLesProduits() {
-  setMessage(t.attente)
-  setProduits([])
-
-  try {
-    const reponse = await fetch('http://127.0.0.1:8000/produits')
-    const donnees = await reponse.json()
-
-    if (!reponse.ok || donnees.erreur) {
-      throw new Error(donnees.erreur || 'Erreur du serveur')
-    }
-
-    setProduits(donnees.produits || [])
-    setMessage(`${donnees.nombre_produits} produits disponibles`)
-  } catch (erreur) {
-    setMessage(t.erreur)
-    console.error(erreur)
-  }
-}
-
+  // Rechercher un produit
   async function rechercher(e) {
     e.preventDefault()
 
@@ -152,16 +122,17 @@ async function chargerTousLesProduits() {
 
     try {
       const reponse = await fetch(
-        `http://127.0.0.1:8000/rechercher?nom=${encodeURIComponent(nom)}`
+        `${API_URL}/rechercher?nom=${encodeURIComponent(nom)}`
       )
 
       const donnees = await reponse.json()
 
-      if (donnees.erreur) {
-        throw new Error(donnees.erreur)
+      if (!reponse.ok || donnees.erreur) {
+        throw new Error(donnees.erreur || 'Erreur du serveur')
       }
 
       setProduits(donnees.produits || [])
+
       setMessage(
         donnees.produits?.length ? t.resultats : t.aucun
       )
@@ -173,6 +144,7 @@ async function chargerTousLesProduits() {
 
   return (
     <div className="app" dir={langue === 'ar' ? 'rtl' : 'ltr'}>
+
       <header className="header">
         <img src={logo} alt="Logo Gluto" className="logo" />
 
@@ -198,37 +170,63 @@ async function chargerTousLesProduits() {
 
       <main>
         <section className="hero" id="accueil">
+
           <h1>{t.bienvenue}</h1>
 
-          <p className="description">{t.description}</p>
+          <p className="description">
+            {t.description}
+          </p>
 
           <div className="search-section" id="recherche">
+
             <h2>{t.recherche}</h2>
-            <button type="button" onClick={chargerTousLesProduits}>
-  Voir les 267 produits
-</button>
+
+            <button
+              type="button"
+              onClick={chargerTousLesProduits}
+            >
+              {t.tous}
+            </button>
 
             <form className="search" onSubmit={rechercher}>
+
               <input
                 value={nom}
                 onChange={(e) => setNom(e.target.value)}
                 placeholder={t.placeholder}
               />
 
-              <button type="submit">{t.bouton}</button>
+              <button type="submit">
+                {t.bouton}
+              </button>
+
             </form>
 
             <p className="message">{message}</p>
 
             <div className="info">
-              {produits.map((produit) => (
-                <div className="info-card" key={produit.product_id}>
+
+              {produits.map((produit, index) => (
+                <div
+                  className="info-card"
+                  key={produit.product_id ?? index}
+                >
                   <h3>{produit.product_name}</h3>
-                  <p>{t.marque} : {produit.brand}</p>
-                  <p>{t.statut} : {produit.gluten_status}</p>
-                  <p>{t.verification} : {produit.verification_status}</p>
+
+                  <p>
+                    {t.marque} : {produit.brand}
+                  </p>
+
+                  <p>
+                    {t.statut} : {produit.gluten_status}
+                  </p>
+
+                  <p>
+                    {t.verification} : {produit.verification_status}
+                  </p>
                 </div>
               ))}
+
             </div>
           </div>
         </section>
@@ -237,33 +235,15 @@ async function chargerTousLesProduits() {
           <h2>{t.titreApropos}</h2>
           <p>{t.texteApropos}</p>
         </section>
+
       </main>
 
       <footer>
         <p>{t.footer}</p>
       </footer>
+
     </div>
   )
 }
 
-export default App 
-
-async function chargerTousLesProduits() {
-  setMessage(t.attente)
-
-  try {
-    const reponse = await fetch('http://127.0.0.1:8000/produits')
-    const donnees = await reponse.json()
-
-    if (donnees.erreur) {
-      throw new Error(donnees.erreur)
-    }
-
-    setProduits(donnees.produits || [])
-    setMessage(`${donnees.nombre_produits} produits disponibles`)
-  } catch (erreur) {
-    setMessage(t.erreur)
-    console.error(erreur)
-  }
-}
-
+export default App
