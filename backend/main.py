@@ -75,14 +75,19 @@ def lire_produits():
 
 # Rechercher un produit par nom ou marque
 @app.get("/rechercher")
+
+@app.get("/rechercher")
 def rechercher_produit(nom: str):
     try:
         df = charger_tous_les_produits()
 
-        colonnes = df.select_dtypes(
-            include=["object", "string"]
-        ).columns
+        # Choisir uniquement les colonnes des noms et des marques
+        colonnes = [
+            colonne for colonne in ["product_name", "brand", "food_name"]
+            if colonne in df.columns
+        ]
 
+        # Recherche uniquement dans ces colonnes
         masque = df[colonnes].apply(
             lambda colonne: colonne.astype(str).str.contains(
                 nom,
