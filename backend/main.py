@@ -1,10 +1,16 @@
-
+import unicodedata
 from fastapi import FastAPI
+from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd
 from pathlib import Path
 
 app = FastAPI(title="Gluto API")
+# Structure des messages du formulaire Contact
+class ContactMessage(BaseModel):
+    nom: str
+    email: str
+    message: str
 
 # Autoriser la communication avec le site web
 app.add_middleware(
@@ -72,31 +78,89 @@ def lire_produits():
 
     except Exception as erreur:
         return {"erreur": str(erreur)}
+@app.get("/verifier-g018")
+def verifier_g018():
+    df = charger_tous_les_produits()
 
+    ligne = df[df["generic_id"] == "G018"]
 
-# Rechercher un produit par nom ou marque
-@app.get("/rechercher")
-
+    return ligne[
+        ["generic_id", "food_name", "food_name_fr", "food_name_ar", "food_name_en"]
+    ].to_dict(orient="records")
+        
 @app.get("/rechercher")
 def rechercher_produit(nom: str):
     try:
         df = charger_tous_les_produits()
 
-        # Choisir uniquement les colonnes des noms et des marques
-        colonnes = [
-            colonne for colonne in ["product_name", "brand", "food_name"]
-            if colonne in df.columns
+        colonnes_ar = [
+            "product_name_ar",
+            "food_name_ar"
         ]
 
-        # Recherche uniquement dans ces colonnes
-        masque = df[colonnes].apply(
-            lambda colonne: colonne.astype(str).str.contains(
-                nom,
-                case=False,
-                na=False,
-                regex=False
+        colonnes_autres = [
+            "product_name",
+            "product_name_fr",
+            "product_name_en",
+            "food_name",
+            "food_name_fr",
+            "food_name_en",
+            "brand"
+        ]
+
+        def normaliser(texte):
+            texte = unicodedata.normalize("NFKC", str(texte)).casefold()
+            texte = "".join(
+                c for c in texte
+                if unicodedata.category(c) != "Mn"
             )
-        ).any(axis=1)
+            texte = texte.replace("ـ", "")
+            texte = texte.replace("أ", "ا")
+            texte = texte.replace("إ", "ا")
+            texte = texte.replace("آ", "ا")
+            texte = texte.replace("ى", "ي")
+            return texte.strip()
+
+        recherche = normaliser(nom)
+
+        if not recherche:
+            return {"nombre_resultats": 0, "produits": []}
+
+        synonymes = {
+            "سباقتي": ["سباغيتي", "سباغتي", "spaghetti"],
+            "سباغتي": ["سباغيتي", "سباقتي", "spaghetti"],
+            "سباغيتي": ["سباقتي", "سباغتي", "spaghetti"],
+            "spaghetti": ["سباغيتي", "سباقتي", "سباغتي"]
+        }
+
+        est_arabe = any(
+            "\u0600" <= caractere <= "\u06ff"
+            for caractere in recherche
+        )
+
+        colonnes = colonnes_ar if est_arabe else (
+            colonnes_ar + colonnes_autres
+        )
+
+        colonnes = [
+            c for c in colonnes
+            if c in df.columns
+        ]
+
+        termes = [recherche] + synonymes.get(recherche, [])
+
+if recherche == "خبز":
+    termes.append("الخبز")
+
+        masque = pd.Series(False, index=df.index)
+
+        for colonne in colonnes:
+            valeurs = df[colonne].fillna("").astype(str).map(normaliser)
+
+            for terme in termes:
+                masque |= valeurs.apply(
+                    lambda valeur: normaliser(terme) in valeur.split()
+                )
 
         resultat = df[masque]
 
@@ -107,6 +171,7 @@ def rechercher_produit(nom: str):
 
     except Exception as erreur:
         return {"erreur": str(erreur)}
+
 
 
 # Informations sur les feuilles Excel
@@ -139,6 +204,8 @@ def inspecter_excel():
         return {"erreur": str(erreur)}
 
 
+
+
 # Statistiques de la base de données
 @app.get("/statistiques")
 def statistiques():
@@ -161,3 +228,11 @@ def statistiques():
 
     except Exception as erreur:
         return {"erreur": str(erreur)}
+    # Recevoir les messages du formulaire Contact
+@app.post("/contact")
+def recevoir_message(contact: ContactMessage):
+    return {
+        "success": True,
+        "message": "Message reçu avec succès",
+        "nom": contact.nom
+    }
