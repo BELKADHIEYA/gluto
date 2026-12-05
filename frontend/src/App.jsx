@@ -61,8 +61,8 @@ function App() {
 
     try {
       const reponse = await fetch(
-        `http://127.0.0.1:8000/rechercher?nom=${encodeURIComponent(recherche)}`
-      )
+  `https://gluto-backend.onrender.com/rechercher?nom=${encodeURIComponent(recherche)}`
+)
 
       if (!reponse.ok) {
         throw new Error('Erreur serveur')
