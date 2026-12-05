@@ -67,18 +67,9 @@ def accueil():
 
 # Afficher tous les produits
 @app.get("/produits")
-def lire_produits():
-    try:
-        df = charger_tous_les_produits()
 
-        return {
-            "nombre_produits": len(df),
-            "produits": df.to_dict(orient="records")
-        }
-
-    except Exception as erreur:
-        return {"erreur": str(erreur)}
-@app.get("/verifier-g018")
+# Recevoir les messages du formulaire Contact
+@app.post("/contact")
 def verifier_g018():
     df = charger_tous_les_produits()
 
@@ -141,6 +132,9 @@ def rechercher_produit(nom: str):
         colonnes = colonnes_ar if est_arabe else (
             colonnes_ar + colonnes_autres
         )
+        colonnes = colonnes_ar if est_arabe else (
+            colonnes_ar + colonnes_autres
+        )
 
         colonnes = [
             c for c in colonnes
@@ -149,8 +143,8 @@ def rechercher_produit(nom: str):
 
         termes = [recherche] + synonymes.get(recherche, [])
 
-if recherche == "خبز":
-    termes.append("الخبز")
+        if recherche == "خبز":
+            termes.append("الخبز")
 
         masque = pd.Series(False, index=df.index)
 
@@ -171,8 +165,6 @@ if recherche == "خبز":
 
     except Exception as erreur:
         return {"erreur": str(erreur)}
-
-
 
 # Informations sur les feuilles Excel
 @app.get("/inspecter")
