@@ -18,6 +18,8 @@ app.add_middleware(
     allow_origins=[
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:8086",
+    "http://127.0.0.1:8086",
     "https://gluto-website-tunisie.onrender.com"
 ],
     allow_methods=["*"],
@@ -118,11 +120,22 @@ def rechercher_produit(nom: str):
             return {"nombre_resultats": 0, "produits": []}
 
         synonymes = {
-            "سباقتي": ["سباغيتي", "سباغتي", "spaghetti"],
-            "سباغتي": ["سباغيتي", "سباقتي", "spaghetti"],
-            "سباغيتي": ["سباقتي", "سباغتي", "spaghetti"],
-            "spaghetti": ["سباغيتي", "سباقتي", "سباغتي"]
-        }
+    # Pain
+    "pain": ["خبز", "الخبز", "bread"],
+    "خبز": ["الخبز", "pain", "bread"],
+    "bread": ["pain", "خبز", "الخبز"],
+
+    # Riz
+    "riz": ["أرز", "الرز", "rice"],
+    "أرز": ["الرز", "riz", "rice"],
+    "rice": ["riz", "أرز", "الرز"],
+
+    # Spaghetti
+    "سباقتي": ["سباغيتي", "سباغتي", "spaghetti"],
+    "سباغتي": ["سباغيتي", "سباقتي", "spaghetti"],
+    "سباغيتي": ["سباقتي", "سباغتي", "spaghetti"],
+    "spaghetti": ["سباغيتي", "سباقتي", "سباغتي"]
+}
 
         est_arabe = any(
             "\u0600" <= caractere <= "\u06ff"
@@ -142,9 +155,6 @@ def rechercher_produit(nom: str):
         ]
 
         termes = [recherche] + synonymes.get(recherche, [])
-
-        if recherche == "خبز":
-            termes.append("الخبز")
 
         masque = pd.Series(False, index=df.index)
 
