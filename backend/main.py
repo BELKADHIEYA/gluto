@@ -20,6 +20,7 @@ app.add_middleware(
     "http://127.0.0.1:5173",
     "http://localhost:8086",
     "http://127.0.0.1:8086",
+    "https://gluto-website-tunisie.onrender.com",
     "https://gluttela-issig.onrender.com",
 ],
     allow_methods=["*"],
