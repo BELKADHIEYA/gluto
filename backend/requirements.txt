@@ -1,4 +1,9 @@
+
 fastapi
 uvicorn
 pandas
 openpyxl
+sqlalchemy
+psycopg2-binary
+passlib[bcrypt]
+python-jose[cryptography]
