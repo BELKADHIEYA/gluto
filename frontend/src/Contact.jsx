@@ -9,8 +9,8 @@ function Contact({ langue = 'fr' }) {
 
   const textes = {
     fr: {
-      titre: 'Contactez GLUTO',
-      description: 'Vous avez une question ou une suggestion ? Nous serons ravis de recevoir votre message.',
+      titre: 'Contactez GLUTTELA',
+      description: "Une question ou une suggestion ? Contactez l'équipe GLUTTELA. Nous serons ravis de vous répondre.",
       nom: 'Votre nom',
       email: 'Votre adresse e-mail',
       message: 'Votre message',

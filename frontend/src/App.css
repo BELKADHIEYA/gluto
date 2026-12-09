@@ -1,4 +1,15 @@
 
+/* Couleurs principales de GLUTTELA */
+:root {
+  --vert: #477A50;
+  --vert-fonce: #315C39;
+  --marron: #79543A;
+  --fond: #F3F5ED;
+  --blanc: #FFFFFF;
+  --texte: #443B32;
+}
+
+/* Réglages généraux */
 * {
   box-sizing: border-box;
 }
@@ -6,73 +17,98 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #EAF7FC;
-  color: #5B4636;
+  background: var(--fond);
+  color: var(--texte);
 }
 
 .app {
   min-height: 100vh;
 }
 
+/* En-tête */
 .header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
   padding: 15px 8%;
-  background: white;
+  background: var(--blanc);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
+/* Nom du site */
 .logo {
-  width: 160px;
+  margin: 0;
+  color: var(--vert);
+  font-size: 28px;
+  font-weight: bold;
 }
 
+/* Menu de navigation */
 .navigation {
   display: flex;
-  gap: 30px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 25px;
 }
 
 .navigation a {
-  color: #8B5E3C;
+  color: var(--marron);
   text-decoration: none;
   font-weight: bold;
 }
 
 .navigation a:hover {
-  color: #55AFCB;
+  color: var(--vert);
 }
 
+/* Choix de la langue */
+.header select {
+  padding: 10px;
+  border: 2px solid var(--vert);
+  border-radius: 8px;
+  background: var(--blanc);
+  color: var(--marron);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Section d'accueil */
 .hero {
-  text-align: center;
   padding: 65px 20px;
+  text-align: center;
 }
 
-.hero h1 {
-  color: #8B5E3C;
-  font-size: 40px;
+.hero h2 {
+  color: var(--vert);
+  font-size: 36px;
 }
 
 .description {
   max-width: 650px;
-  margin: 15px auto 35px;
+  margin: 15px auto;
   line-height: 1.7;
   font-size: 17px;
 }
 
+/* Section de recherche */
 .search-section {
   max-width: 850px;
   margin: 35px auto;
   padding: 30px;
-  background: white;
+  background: var(--blanc);
   border-radius: 18px;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
 }
 
 .search-section h2,
 .about h2 {
-  color: #8B5E3C;
+  color: var(--vert);
+  text-align: center;
 }
 
+/* Barre de recherche */
 .search {
   display: flex;
   gap: 10px;
@@ -83,51 +119,75 @@ body {
   flex: 1;
   min-width: 0;
   padding: 14px;
-  border: 2px solid #B8E3F1;
+  border: 2px solid #C8D8C5;
   border-radius: 10px;
   font-size: 16px;
 }
 
+.search input:focus {
+  outline: 2px solid var(--vert);
+}
+
+/* Bouton de recherche */
 .search button {
   padding: 14px 22px;
   border: none;
   border-radius: 10px;
-  background: #87CEEB;
-  color: #5B4636;
+  background: var(--vert);
+  color: var(--blanc);
   font-weight: bold;
   cursor: pointer;
 }
 
 .search button:hover {
-  background: #65B9D8;
+  background: var(--vert-fonce);
 }
 
+.search button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Messages */
 .message {
   margin-top: 20px;
+  text-align: center;
 }
 
-.info {
+.error {
+  color: #B3261E;
+}
+
+/* Résultats de recherche */
+.resultats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 15px;
   margin-top: 20px;
 }
 
-.info-card {
+.product-card {
   padding: 20px;
-  text-align: left;
-  background: #F5E6D3;
+  background: var(--fond);
+  border-left: 5px solid var(--vert);
   border-radius: 12px;
 }
 
-.info-card h3 {
-  color: #8B5E3C;
+.product-card h3 {
+  color: var(--marron);
+  margin-top: 0;
 }
 
+.product-card p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Présentation */
 .about {
   padding: 45px 20px;
   text-align: center;
-  background: white;
+  background: var(--blanc);
   line-height: 1.7;
 }
 
@@ -136,27 +196,28 @@ body {
   margin: auto;
 }
 
+/* Pied de page */
 footer {
   padding: 20px;
   text-align: center;
-  background: #87CEEB;
-  color: #5B4636;
+  background: var(--vert);
+  color: var(--blanc);
 }
 
+/* Adaptation aux petits écrans */
 @media (max-width: 650px) {
   .header {
     flex-direction: column;
-    gap: 15px;
+    padding: 20px;
   }
 
   .navigation {
-    gap: 15px;
-    flex-wrap: wrap;
     justify-content: center;
+    gap: 15px;
   }
 
-  .hero h1 {
-    font-size: 30px;
+  .hero h2 {
+    font-size: 28px;
   }
 
   .search {
@@ -168,43 +229,21 @@ footer {
   }
 
   .search-section {
+    margin: 20px 12px;
     padding: 20px;
   }
 }
 
-/* Menu de choix des langues */
-.header select {
-  display: block;
-  min-width: 125px;
-  padding: 10px 14px;
-  border: 2px solid #87CEEB;
-  border-radius: 10px;
-  background-color: white;
-  color: #8B5E3C;
-  font-size: 16px;
-  cursor: pointer;
-  z-index: 10;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-/* Affichage de la page en arabe */
+/* Affichage de droite à gauche pour l'arabe */
 .app[dir="rtl"] {
   text-align: right;
-  direction: rtl;
 }
 
 .app[dir="rtl"] .navigation {
   direction: rtl;
 }
 
-.app[dir="rtl"] input,
-.app[dir="rtl"] select {
-  text-align: right;
+.app[dir="rtl"] .product-card {
+  border-left: none;
+  border-right: 5px solid var(--vert);
 }
